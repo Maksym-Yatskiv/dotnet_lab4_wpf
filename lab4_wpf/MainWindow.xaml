@@ -1,0 +1,111 @@
+﻿<Window
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:av="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="av" x:Class="lab4_wpf.MainWindow"
+        Title="Tool Manager" Height="700" Width="1090"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <GroupBox Header="Створити інструмент" Padding="10" Grid.Row="0" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="380"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Vertical" Grid.Column="0" Margin="0,0,10,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
+                        <TextBlock Text="Тип:" Width="100" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="ToolTypeCombo" Width="200" SelectedIndex="0" SelectionChanged="ToolTypeCombo_SelectionChanged">
+                            <ComboBoxItem Content="Hammer"/>
+                            <ComboBoxItem Content="Drill"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
+                        <TextBlock Text="Призначення:" Width="100" VerticalAlignment="Center"/>
+                        <TextBox x:Name="PurposeBox" Width="250"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
+                        <TextBlock Text="Вага (kg):" Width="100" VerticalAlignment="Center"/>
+                        <TextBox x:Name="WeightBox" Width="100"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
+                        <TextBlock Text="Термін служби:" Width="100" VerticalAlignment="Center"/>
+                        <TextBox x:Name="ServiceLifeBox" Width="100"/>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,0,6" Orientation="Horizontal" Height="26">
+                        <TextBlock x:Name="AdditionalAttribute" TextWrapping="Wrap" VerticalAlignment="Center" Width="100"><Run Language="uk-ua" Text="Матеріал ручки:"/></TextBlock>
+                        <TextBox x:Name="MaterialBox" Width="150" Visibility="Visible" Height="18" />
+                        <ComboBox x:Name="ChuckCombo" Width="150" Visibility="Collapsed">
+                            <ComboBoxItem Content="Keyed"/>
+                            <ComboBoxItem Content="Keyless"/>
+                            <ComboBoxItem Content="SDS"/>
+                            <ComboBoxItem Content="Magnetic"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <Button x:Name="AddButton" Content="Додати" Width="100" Click="AddButton_Click"/>
+                        <Button x:Name="ClearButton" Content="Очистити поля" Width="120" Margin="8,0,0,0" Click="ClearButton_Click"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <TextBlock Grid.Column="1" TextWrapping="Wrap" Margin="6,0,0,0"><Run Text="Інструкція: Виберіть тип інструменту, заповніть обов'язкові поля та натисніть &quot;Додати&quot;. Для молотка додаткове поле — &quot;Матеріал ручки&quot;. Для дрилі оберіть тип патрона. Нижче відображається список створених інструментів і кнопки дій для кожного."/></TextBlock>
+            </Grid>
+        </GroupBox>
+
+        <GroupBox Header="Інструменти" Grid.Row="1" Padding="6" Margin="0,0,0,10">
+            <Grid>
+                <ListView x:Name="ToolsListView" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" 
+                          Margin="0" SelectionMode="Single" av:ItemsSource="{av:SampleData ItemCount=5}">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Тип" Width="100" DisplayMemberBinding="{Binding ClassName}" />
+                            <GridViewColumn Header="Призначення" Width="220" DisplayMemberBinding="{Binding Purpuse}" />
+                            <GridViewColumn Header="Вага (kg)" Width="90" DisplayMemberBinding="{Binding Weight}" />
+                            <GridViewColumn Header="Термін служби" Width="110" DisplayMemberBinding="{Binding ServiceLife}" />
+                            <GridViewColumn Header="Потр. сервіс?" Width="100" 
+                                             DisplayMemberBinding="{Binding RequiresService}" />
+                            <GridViewColumn Header="Додаткова інфо" Width="130" DisplayMemberBinding="{Binding AdditionalInfo}" />
+                            <GridViewColumn Header="Дії" Width="280">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                            <Button Content="Використати" Width="75" Margin="0,0,6,0" Click="UseButton_Click"
+                                                    Tag="{Binding}" />
+                                            <Button Content="Заточити" Width="65" Margin="0,0,6,0" Click="SharpenButton_Click"
+                                                    Tag="{Binding}" />
+                                            <Button Content="Знос/Швидкість" Width="110" Click="CheckOrSpeedButton_Click"
+                                                    Tag="{Binding}" />
+
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Grid>
+        </GroupBox>
+
+
+        <Border Grid.Row="2" BorderThickness="1" BorderBrush="Gray" Padding="8" CornerRadius="4" Margin="0,0,0,20">
+            <StackPanel Orientation="Vertical">
+                <TextBlock FontWeight="Bold" Text="Аналіз технічного обслуговування" Margin="0,0,0,6"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Загальна вага інструментів, що потребують обслуговування:" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TotalWeightText" FontWeight="Bold" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
