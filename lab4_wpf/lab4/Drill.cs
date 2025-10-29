@@ -27,12 +27,18 @@ namespace lab4_wpf.lab4
 
         public override void Sharpen()
         {
-            ServiceLife = Math.Max(ServiceLife, 10);
+            if (this.Weight > 1)
+            {
+                this.Weight -= 0.05;
+                ServiceLife = Math.Max(ServiceLife, 10);
+            } else
+                throw new InvalidOperationException("Заточення дриля далі неможливе.");
+
         }
         public override void Use()
         {
             if (ServiceLife > 0)
-                ServiceLife -= 2;
+                ServiceLife -= 1;
         }
 
         public int CalcilateDrillingSpeed()
@@ -41,23 +47,23 @@ namespace lab4_wpf.lab4
 
             switch (AdditionalInfo)
             {
-                case ChuckType.Keyed:
-                    baseRpm = 1000;
-                    break;
-                case ChuckType.Keyless:
-                    baseRpm = 1200;
-                    break;
-                case ChuckType.SDS:
-                    baseRpm = 800;
-                    break;
-                case ChuckType.Magnetic:
-                    baseRpm = 1500;
-                    break;
-                default:
-                    baseRpm = 1000;
-                    break;
+                case ChuckType.Keyed: baseRpm = 1000; break;
+                case ChuckType.Keyless: baseRpm = 1200; break;
+                case ChuckType.SDS: baseRpm = 800; break;
+                case ChuckType.Magnetic: baseRpm = 1500; break;
+                default: baseRpm = 1000; break;
             }
             return baseRpm;
+        }
+        public override void PerformMaintenance()
+        {
+            if (this.RequiresService)
+            {
+                this.Weight += 0.1;
+                this.ServiceLife += 5;
+            }
+            else
+                throw new InvalidOperationException("Дриль ще не потребує додаткового обслуговування");
         }
     }
 }

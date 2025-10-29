@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using lab4_wpf.lab4;
+using lab4_wpf.lab5;
 
 namespace lab4_wpf
 {
@@ -32,7 +33,7 @@ namespace lab4_wpf
                 MaterialBox.Visibility = Visibility.Collapsed;
                 ChuckCombo.Visibility = Visibility.Visible;
             }
-            else
+            else if (sel == "Hammer")
             {
                 if (MaterialBox != null) MaterialBox.Visibility = Visibility.Visible;
                 if (ChuckCombo != null)
@@ -40,6 +41,12 @@ namespace lab4_wpf
                     ChuckCombo.Visibility = Visibility.Collapsed;
                     AdditionalAttribute.Text = "Матеріал ручки:";
                 }
+            }
+            else
+            {
+                AdditionalAttribute.Text = "Матеріал леза:";
+                MaterialBox.Visibility = Visibility.Collapsed;
+                MaterialBox.Visibility = Visibility.Visible;
             }
         }
 
@@ -75,10 +82,10 @@ namespace lab4_wpf
                         return;
                     }
 
-                    Hammer hammer = new(mat, purp, weight, sLife);
+                    Hammer hammer = new (mat, purp, weight, sLife);
                     _tools.Add(hammer);
                 }
-                else
+                else if (type == "Drill")
                 {
                     var chuckItem = ChuckCombo.SelectedItem as ComboBoxItem;
                     if (chuckItem == null)
@@ -96,8 +103,20 @@ namespace lab4_wpf
                     Drill drill = new(chuck, purp, weight, sLife);
                     _tools.Add(drill);
                 }
+                else if (type == "Saw")
+                {
+                    string mat = MaterialBox.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(mat))
+                    {
+                        MessageBox.Show("Вкажіть матеріал леза", "Помилка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
 
-                ClearInputFields();
+                    Saw saw = new (mat, purp, weight, sLife);
+                    _tools.Add(saw);
+                }
+
+                    ClearInputFields();
                 UpdateAnalyze();
             }
             catch (Exception ex)
@@ -133,11 +152,18 @@ namespace lab4_wpf
 
         private void SharpenButton_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is Button b && b.Tag is Tool tool)
+            try
             {
-                tool.Sharpen();
-                ToolsListView.Items.Refresh();
-                UpdateAnalyze();
+                if (sender is Button b && b.Tag is Tool tool)
+                {
+                    tool.Sharpen();
+                    ToolsListView.Items.Refresh();
+                    UpdateAnalyze();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
             }
         }
 
@@ -151,7 +177,7 @@ namespace lab4_wpf
                     string checkStr = hammer.CheckForWear();
                     MessageBox.Show(checkStr);
                 }
-                else
+                else if (tool is Drill)
                 {
                     var drill = tool as Drill;
                     int rpm = drill.CalcilateDrillingSpeed();
@@ -162,13 +188,34 @@ namespace lab4_wpf
                 UpdateAnalyze();
             }
         }
-
+        
+        private void PerformMaintenanceButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (sender is Button b && b.Tag is Tool tool)
+                {
+                    tool.PerformMaintenance();
+                    ToolsListView.Items.Refresh();
+                    UpdateAnalyze();
+                }
+            } catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+            
+        }
 
         private void UpdateAnalyze()
         {
             List<Tool> tools = _tools.ToList();
             double total = MaintenanceAnalyze.TotalWeightNeedingService(tools);
             TotalWeightText.Text = $"{total:0.###} kg";
+        }
+
+        private void ToolsListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using lab4_wpf.lab5;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace lab4_wpf.lab4
 {
-    public abstract class Tool
+    public abstract class Tool : IUsable, ISharpenable, IMaintainable
     {
         public string Purpuse { get; set; }
         public double Weight { get; set; }
@@ -31,5 +32,7 @@ namespace lab4_wpf.lab4
         public abstract void Use();
 
         public abstract void Sharpen();
+
+        public abstract void PerformMaintenance();
     }
 }
